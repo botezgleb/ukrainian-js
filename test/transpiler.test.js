@@ -34,3 +34,20 @@ test('компіляція: шляхи імпорту .ujs -> .js', () => {
   assert.equal(transpile('імпорт а з "./а.ujs";'), 'import а from "./а.ujs";');
   assert.equal(transpile('стала ф = "./а.ujs";', undefined, opts), 'const ф = "./а.ujs";');
 });
+
+test('onReplace повідомляє позиції перекладених слів', () => {
+  const calls = [];
+  const code = transpile('якщо (а) повернути;', undefined, { onReplace: (...args) => calls.push(args) });
+  assert.equal(code, 'if (а) return;');
+  assert.deepEqual(calls, [[0, 4, 0, 2], [9, 18, 7, 13]]);
+});
+
+test('помилки мають поле position', () => {
+  try {
+    transpile('нехай а = "незакритий');
+    assert.fail('мала бути помилка');
+  } catch (error) {
+    assert.equal(error.position, 10);
+    assert.equal(error.reason, 'Незакритий рядок');
+  }
+});

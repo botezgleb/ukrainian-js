@@ -30,12 +30,20 @@ export function defaultImportRewrite(path) {
  *
  * @param {string} source
  * @param {Record<string, string>} [dictionary]
- * @param {{ rewriteImports?: boolean | ((path: string) => string), jsx?: boolean }} [options]
+ * @param {{
+ *   rewriteImports?: boolean | ((path: string) => string),
+ *   jsx?: boolean,
+ *   onReplace?: (sourceStart: number, sourceEnd: number, outputStart: number, outputEnd: number) => void,
+ * }} [options]
  *   rewriteImports — переписати шляхи імпортів .ujs -> .js (для компіляції);
  *     можна передати власну функцію шлях -> новий шлях
  *   jsx — розпізнавати JSX (для файлів .ujsx)
+ *   onReplace — викликається для кожного перекладеного слова; дозволяє
+ *     зіставити позиції в JS з позиціями у вихідному коді (для редакторів)
+ *
+ * Помилки — SyntaxError з полем `position` (зміщення у вихідному коді).
  */
-export function transpile(source, dictionary = defaultDictionary, { rewriteImports = false, jsx = false } = {}) {
+export function transpile(source, dictionary = defaultDictionary, { rewriteImports = false, jsx = false, onReplace } = {}) {
   const n = source.length;
   let out = '';
   let i = 0;
@@ -51,7 +59,10 @@ export function transpile(source, dictionary = defaultDictionary, { rewriteImpor
     const before = source.slice(0, at);
     const line = before.split('\n').length;
     const column = at - before.lastIndexOf('\n');
-    throw new SyntaxError(`${message} (рядок ${line}, стовпець ${column})`);
+    const error = new SyntaxError(`${message} (рядок ${line}, стовпець ${column})`);
+    error.position = at;
+    error.reason = message;
+    throw error;
   };
 
   // Чи стоїть курсор там, де очікується значення (а не оператор)
@@ -283,6 +294,7 @@ export function transpile(source, dictionary = defaultDictionary, { rewriteImpor
         while (j < n && ID_PART.test(source[j])) j++;
         const word = source.slice(i, j);
         const translated = Object.hasOwn(dictionary, word) ? dictionary[word] : word;
+        if (onReplace && translated !== word) onReplace(i, j, out.length, out.length + translated.length);
         out += translated;
         setToken(translated);
         i = j;

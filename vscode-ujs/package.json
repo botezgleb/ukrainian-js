@@ -1,16 +1,46 @@
 {
-  "name": "ujs-language",
+  "name": "mova-js",
   "displayName": "UJS — JavaScript українською",
-  "description": "Підсвітка синтаксису та сніпети для мови UJS (.ujs, .ujsx)",
-  "version": "0.2.0",
-  "publisher": "ujs",
+  "description": "Підсвітка синтаксису та сніпети для UJS — JavaScript українською мовою (.ujs, .ujsx)",
+  "version": "0.3.0",
+  "publisher": "botezgleb",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0057B7",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/botezgleb/ukrainian-js.git",
+    "directory": "vscode-ujs"
+  },
+  "homepage": "https://github.com/botezgleb/ukrainian-js#readme",
+  "bugs": {
+    "url": "https://github.com/botezgleb/ukrainian-js/issues"
+  },
+  "keywords": [
+    "ujs",
+    "ukrainian",
+    "українська",
+    "javascript",
+    "jsx",
+    "mova-js"
+  ],
   "engines": {
-    "vscode": "^1.60.0"
+    "vscode": "^1.74.0"
   },
   "categories": [
     "Programming Languages",
-    "Snippets"
+    "Snippets",
+    "Linters"
   ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "esbuild src/extension.js --bundle --platform=node --format=cjs --target=node18 --external:vscode --minify --outfile=dist/extension.js",
+    "test": "node --test",
+    "vscode:prepublish": "npm run build"
+  },
   "contributes": {
     "languages": [
       {
@@ -62,5 +92,10 @@
         "path": "./snippets/ujsx.json"
       }
     ]
+  },
+  "devDependencies": {
+    "acorn": "^8.19.0",
+    "acorn-jsx": "^5.3.2",
+    "esbuild": "^0.28.2"
   }
 }

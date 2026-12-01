@@ -1,6 +1,6 @@
 {
   "name": "mova-js",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "UJS — JavaScript українською мовою: транспілятор, CLI, плагіни для Vite і Next.js",
   "keywords": [
     "ukrainian",
@@ -30,14 +30,15 @@
   },
   "files": [
     "bin",
-    "src"
+    "src",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=22.15"
   },
   "peerDependencies": {
-    "vite": ">=8",
-    "next": ">=15"
+    "next": ">=15",
+    "vite": ">=8"
   },
   "peerDependenciesMeta": {
     "vite": {

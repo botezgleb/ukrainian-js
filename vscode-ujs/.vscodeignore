@@ -1,0 +1,6 @@
+*.vsix
+images/icon.svg
+src/**
+test/**
+node_modules/**
+.gitignore

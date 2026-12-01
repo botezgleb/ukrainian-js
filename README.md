@@ -58,6 +58,33 @@ import { transpile } from 'mova-js';
 transpile('нехай а = істина;'); // 'let а = true;'
 ```
 
+Третій аргумент — опції:
+
+| Опція | Що робить |
+|---|---|
+| `jsx: true` | розпізнавати JSX (для `.ujsx`) |
+| `rewriteImports: true` | переписати шляхи імпортів `.ujs` → `.js` (для компіляції); можна передати функцію `шлях => новийШлях` |
+| `onReplace(srcStart, srcEnd, outStart, outEnd)` | викликається для кожного перекладеного слова — щоб зіставити позиції в JS з позиціями в UJS (для редакторів і лінтерів) |
+
+```js
+transpile('якщо (а) повернути;', undefined, {
+  onReplace: (srcStart, srcEnd, outStart, outEnd) => console.log(srcStart, srcEnd, outStart, outEnd),
+});
+// 0 4 0 2     якщо -> if
+// 9 18 7 13   повернути -> return
+```
+
+Помилки — `SyntaxError` з полями `position` (зміщення у вихідному коді) і `reason` (текст без номера рядка):
+
+```js
+try {
+  transpile('нехай а = "незакритий');
+} catch (error) {
+  error.reason;   // 'Незакритий рядок'
+  error.position; // 10
+}
+```
+
 ## Модулі
 
 Кожен `.ujs`-файл — окремий ES-модуль. Імпортувати можна інші `.ujs`-файли (з розширенням або без), звичайні `.js`-модулі та npm-пакети:
@@ -292,35 +319,37 @@ console.log("якщо це рядок — його не чіпаємо"); // і 
 - Fast Refresh працює лише для компонентів з латинськими назвами (див. [Fast Refresh](#fast-refresh)).
 - У Next.js з Turbopack `"use client"` треба виносити в `.js`-файл (див. [Next.js](#use-client-і-turbopack)).
 
-## Підсвітка в VS Code
+## VS Code
 
-Розширення лежить у [vscode-ujs/](vscode-ujs/): підсвітка синтаксису `.ujs` і `.ujsx` (разом з JSX-тегами), автозакриття дужок, `Cmd+/` для коментарів і сніпети.
+Розширення **[UJS — JavaScript українською](https://marketplace.visualstudio.com/items?itemName=botezgleb.mova-js)** (`botezgleb.mova-js`) — шукайте «UJS» у вкладці Extensions.
 
-Встановлення для розробки:
+- Підсвітка `.ujs` і `.ujsx` (разом з JSX-тегами).
+- Автодоповнення ключових слів з перекладом (`повернути → return`), після крапки — вбудовані методи (`консоль.друк`).
+- Підказка при наведенні: що означає слово.
+- Перевірка помилок під час набору — з позицією у вашому коді й поясненням українською, а також попередження UJS (`нехай в = 1`, `дані.з`).
+- Сніпети: `якщо`, `якщоі`, `для`, `дляіз`, `поки`, `функція`, `клас`, `спробувати`, `кд` (`консоль.друк`). У `.ujsx` додатково: `компонент`, `стан` (`useState`), `ефект` (`useEffect`), `список` (`map` з `key`).
 
-```bash
-ln -s "$(pwd)/vscode-ujs" ~/.vscode/extensions/ujs.ujs-language-0.1.0
-```
-
-Потім у VS Code: `Cmd+Shift+P` → **Developer: Reload Window**.
-
-Зібрати `.vsix`, щоб поділитися:
+Код розширення лежить у [vscode-ujs/](vscode-ujs/). Транспілятор воно бере з [src/](src/) під час збірки.
 
 ```bash
-cd vscode-ujs && npx @vscode/vsce package
+cd vscode-ujs
+npm install
+npm run build                # dist/extension.js
+npm test                     # тести аналізатора
+npx @vscode/vsce package     # .vsix для встановлення чи публікації
 ```
 
-Сніпети: `якщо`, `якщоі`, `для`, `дляіз`, `поки`, `функція`, `клас`, `спробувати`, `кд` (`консоль.друк`). У `.ujsx` додатково: `компонент`, `стан` (`useState`), `ефект` (`useEffect`), `список` (`map` з `key`).
+Щоб спробувати зміни, відкрийте папку `vscode-ujs` у VS Code і натисніть F5 — запуститься окреме вікно з розширенням.
 
 ## Додати нове слово
 
 1. Додай пару в [src/dictionary.js](src/dictionary.js).
 2. Якщо це ключове слово, вкажи його групу в `groups` у [scripts/build-grammar.js](scripts/build-grammar.js). Від групи залежить колір підсвітки.
-3. Онови граматику VS Code:
+3. Онови граматику VS Code і перезбери розширення (автодоповнення бере слова зі словника):
    ```bash
    npm run grammar
+   cd vscode-ujs && npm run build
    ```
-4. Перезавантаж вікно VS Code.
 
 ## Розробка
 
