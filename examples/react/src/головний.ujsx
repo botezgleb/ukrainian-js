@@ -1,0 +1,10 @@
+імпорт { StrictMode } з "react";
+імпорт { createRoot } з "react-dom/client";
+імпорт Застосунок з "./Застосунок";
+імпорт "./стилі.css";
+
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <Застосунок />
+  </StrictMode>,
+);

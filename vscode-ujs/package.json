@@ -1,17 +1,38 @@
 {
   "name": "ujs-language",
   "displayName": "UJS — JavaScript українською",
-  "description": "Підсвітка синтаксису та сніпети для мови UJS",
-  "version": "0.1.0",
+  "description": "Підсвітка синтаксису та сніпети для мови UJS (.ujs, .ujsx)",
+  "version": "0.2.0",
   "publisher": "ujs",
-  "engines": { "vscode": "^1.60.0" },
-  "categories": ["Programming Languages", "Snippets"],
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
   "contributes": {
     "languages": [
       {
         "id": "ujs",
-        "aliases": ["UJS", "ujs"],
-        "extensions": [".ujs"],
+        "aliases": [
+          "UJS",
+          "ujs"
+        ],
+        "extensions": [
+          ".ujs"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "ujsx",
+        "aliases": [
+          "UJSX",
+          "ujsx"
+        ],
+        "extensions": [
+          ".ujsx"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
@@ -20,10 +41,26 @@
         "language": "ujs",
         "scopeName": "source.ujs",
         "path": "./syntaxes/ujs.tmLanguage.json"
+      },
+      {
+        "language": "ujsx",
+        "scopeName": "source.ujsx",
+        "path": "./syntaxes/ujsx.tmLanguage.json"
       }
     ],
     "snippets": [
-      { "language": "ujs", "path": "./snippets/ujs.json" }
+      {
+        "language": "ujs",
+        "path": "./snippets/ujs.json"
+      },
+      {
+        "language": "ujsx",
+        "path": "./snippets/ujs.json"
+      },
+      {
+        "language": "ujsx",
+        "path": "./snippets/ujsx.json"
+      }
     ]
   }
 }

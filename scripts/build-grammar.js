@@ -155,6 +155,76 @@ const grammar = {
   },
 };
 
-const out = new URL('../vscode-ujs/syntaxes/ujs.tmLanguage.json', import.meta.url);
-writeFileSync(out, JSON.stringify(grammar, null, 2) + '\n');
-console.log('Граматику згенеровано:', out.pathname);
+// ---------- UJSX: те саме + JSX ----------
+
+const TAG = "[\\p{L}_$][\\p{L}\\p{N}_$.:\\-]*";
+
+// JSX починається там, де очікується значення: після = ( , : ? & | { [ ; ! =>
+// та після «повернути»/«типово». Після імені змінної «<» — це порівняння.
+const JSX_START = "(?:^|(?<=[=(,:?&|{\\[;!>])|(?<=повернути)|(?<=типово))\\s*";
+
+const jsxElement = (prefix) => ({
+  name: 'meta.tag.jsx.ujs',
+  begin: `${prefix}(<)(?=[\\p{L}_$>])(${TAG})?`,
+  beginCaptures: {
+    1: { name: 'punctuation.definition.tag.begin.ujs' },
+    2: { name: 'entity.name.tag.ujs' },
+  },
+  end: '(</)(\\2)(>)|(/>)',
+  endCaptures: {
+    1: { name: 'punctuation.definition.tag.begin.ujs' },
+    2: { name: 'entity.name.tag.ujs' },
+    3: { name: 'punctuation.definition.tag.end.ujs' },
+    4: { name: 'punctuation.definition.tag.end.ujs' },
+  },
+  patterns: [
+    // Атрибути — від назви тегу до «>» або «/>»
+    {
+      begin: '\\G',
+      end: '(?=/>)|(>)',
+      endCaptures: { 1: { name: 'punctuation.definition.tag.end.ujs' } },
+      patterns: [{ include: '#comments' }, { include: '#jsx-attributes' }],
+    },
+    { include: '#jsx-children' },
+  ],
+});
+
+const jsxExpression = {
+  name: 'meta.embedded.expression.ujs',
+  begin: '\\{',
+  end: '\\}',
+  beginCaptures: { 0: { name: 'punctuation.section.embedded.begin.ujs' } },
+  endCaptures: { 0: { name: 'punctuation.section.embedded.end.ujs' } },
+  patterns: [{ include: '$self' }],
+};
+
+const ujsx = structuredClone(grammar);
+Object.assign(ujsx, { name: 'UJSX', scopeName: 'source.ujsx', fileTypes: ['ujsx'] });
+// JSX — одразу після коментарів і рядків, до ключових слів
+ujsx.patterns.splice(2, 0, { include: '#jsx' });
+Object.assign(ujsx.repository, {
+  jsx: jsxElement(JSX_START),
+  'jsx-element': jsxElement(''),
+  'jsx-attributes': {
+    patterns: [
+      jsxExpression,
+      { name: 'entity.other.attribute-name.ujs', match: TAG },
+      { name: 'keyword.operator.assignment.ujs', match: '=' },
+      { name: 'string.quoted.double.ujs', begin: '"', end: '"' },
+      { name: 'string.quoted.single.ujs', begin: "'", end: "'" },
+    ],
+  },
+  'jsx-children': {
+    patterns: [
+      { include: '#jsx-element' },
+      jsxExpression,
+      { name: 'constant.character.entity.ujs', match: '&(?:[a-zA-Z0-9]+|#\\d+|#x[0-9a-fA-F]+);' },
+    ],
+  },
+});
+
+for (const [file, data] of [['ujs', grammar], ['ujsx', ujsx]]) {
+  const out = new URL(`../vscode-ujs/syntaxes/${file}.tmLanguage.json`, import.meta.url);
+  writeFileSync(out, JSON.stringify(data, null, 2) + '\n');
+  console.log('Граматику згенеровано:', out.pathname);
+}
