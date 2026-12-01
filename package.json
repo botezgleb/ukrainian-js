@@ -1,0 +1,24 @@
+{
+  "name": "ujs",
+  "version": "0.1.0",
+  "description": "UJS — JavaScript українською мовою",
+  "type": "module",
+  "bin": {
+    "ujs": "./bin/ujs.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "grammar": "node scripts/build-grammar.js"
+  },
+  "exports": {
+    ".": "./src/transpiler.js",
+    "./register": "./src/register.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.15"
+  }
+}

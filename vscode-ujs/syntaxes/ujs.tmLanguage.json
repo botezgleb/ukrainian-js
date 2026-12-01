@@ -1,0 +1,276 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "UJS",
+  "scopeName": "source.ujs",
+  "fileTypes": [
+    "ujs"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#regex"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#builtins"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#function-call"
+    },
+    {
+      "include": "#braces"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.documentation.ujs",
+          "begin": "/\\*\\*(?!/)",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.block.ujs",
+          "begin": "/\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.ujs",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.ujs",
+          "begin": "\"",
+          "end": "\"|$",
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.ujs",
+          "begin": "'",
+          "end": "'|$",
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
+        },
+        {
+          "name": "string.template.ujs",
+          "begin": "`",
+          "end": "`",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "name": "meta.template.expression.ujs",
+              "begin": "\\$\\{",
+              "end": "\\}",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.template-expression.begin.ujs"
+                }
+              },
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.template-expression.end.ujs"
+                }
+              },
+              "contentName": "meta.embedded.line.ujs",
+              "patterns": [
+                {
+                  "include": "$self"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "escape": {
+      "name": "constant.character.escape.ujs",
+      "match": "\\\\(?:u\\{[0-9a-fA-F]+\\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|.)"
+    },
+    "regex": {
+      "match": "(?:(?<=^|[=(,:;!&|?{\\[}])|(?<=повернути)|(?<=кинути))\\s*(/(?![/*])(?:[^/\\\\\\[\\n]|\\\\.|\\[(?:[^\\]\\\\\\n]|\\\\.)*\\])+/[dgimsuyv]*)",
+      "captures": {
+        "1": {
+          "name": "string.regexp.ujs"
+        }
+      }
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(клас)\\s+([\\p{L}_$][\\p{L}\\p{N}_$ʼ']*)(?:\\s+(розширює)\\s+([\\p{L}_$][\\p{L}\\p{N}_$ʼ']*))?",
+          "captures": {
+            "1": {
+              "name": "storage.type.class.ujs"
+            },
+            "2": {
+              "name": "entity.name.type.class.ujs"
+            },
+            "3": {
+              "name": "storage.modifier.ujs"
+            },
+            "4": {
+              "name": "entity.other.inherited-class.ujs"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(функція)(\\s*\\*)?\\s+([\\p{L}_$][\\p{L}\\p{N}_$ʼ']*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.function.ujs"
+            },
+            "2": {
+              "name": "keyword.generator.asterisk.ujs"
+            },
+            "3": {
+              "name": "entity.name.function.ujs"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(нехай|стала|змінна)\\s+([\\p{L}_$][\\p{L}\\p{N}_$ʼ']*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.ujs"
+            },
+            "2": {
+              "name": "variable.other.readwrite.ujs"
+            }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.ujs",
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(?:продовжити|спробувати|перервати|перемикач|повернути|випадок|зловити|нарешті|інакше|типово|кинути|чекати|видати|якщо|поки|роби|для)(?![\\p{L}\\p{N}_$ʼ'])"
+        },
+        {
+          "name": "keyword.control.import.ujs",
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(?:експорт|імпорт|як|з)(?![\\p{L}\\p{N}_$ʼ'])"
+        },
+        {
+          "name": "storage.type.ujs",
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(?:функція|змінна|нехай|стала|клас)(?![\\p{L}\\p{N}_$ʼ'])"
+        },
+        {
+          "name": "storage.modifier.ujs",
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(?:асинхронна|статичний|розширює)(?![\\p{L}\\p{N}_$ʼ'])"
+        },
+        {
+          "name": "keyword.operator.expression.ujs",
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(?:екземпляр|видалити|новий|типу|із|в)(?![\\p{L}\\p{N}_$ʼ'])"
+        },
+        {
+          "name": "constant.language.ujs",
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(?:невизначено|істина|хиба|ніщо)(?![\\p{L}\\p{N}_$ʼ'])"
+        },
+        {
+          "name": "variable.language.ujs",
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(?:батько|цей)(?![\\p{L}\\p{N}_$ʼ'])"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "support.class.builtin.ujs",
+          "match": "(?<![\\p{L}\\p{N}_$ʼ'])(?:Математика|Обіцянка|консоль|Помилка|Обʼєкт|Масив|Рядок|Число)(?![\\p{L}\\p{N}_$ʼ'])"
+        },
+        {
+          "match": "(?<=\\.)\\s*(друк|помилка|попередження|випадкове|заокруглити|вниз|довжина|додати)(?![\\p{L}\\p{N}_$ʼ'])",
+          "captures": {
+            "1": {
+              "name": "support.function.ujs"
+            }
+          }
+        }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.ujs",
+      "match": "(?<![\\p{L}\\p{N}_$ʼ'])(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(?:\\.[0-9_]+)?(?:[eE][+-]?[0-9]+)?n?|\\.[0-9]+)(?![\\p{L}\\p{N}_$ʼ'])"
+    },
+    "function-call": {
+      "match": "([\\p{L}_$][\\p{L}\\p{N}_$ʼ']*)(?=\\s*\\()",
+      "captures": {
+        "1": {
+          "name": "entity.name.function.ujs"
+        }
+      }
+    },
+    "braces": {
+      "begin": "\\{",
+      "end": "\\}",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.block.ujs"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.block.ujs"
+        }
+      },
+      "patterns": [
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "storage.type.function.arrow.ujs",
+          "match": "=>"
+        },
+        {
+          "name": "keyword.operator.comparison.ujs",
+          "match": "===|!==|==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.logical.ujs",
+          "match": "&&|\\|\\||\\?\\?|!"
+        },
+        {
+          "name": "keyword.operator.assignment.ujs",
+          "match": "[-+*/%&|^]?="
+        },
+        {
+          "name": "keyword.operator.arithmetic.ujs",
+          "match": "\\+\\+|--|\\*\\*|[-+*/%]"
+        }
+      ]
+    }
+  }
+}

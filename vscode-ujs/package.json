@@ -1,0 +1,29 @@
+{
+  "name": "ujs-language",
+  "displayName": "UJS — JavaScript українською",
+  "description": "Підсвітка синтаксису та сніпети для мови UJS",
+  "version": "0.1.0",
+  "publisher": "ujs",
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Programming Languages", "Snippets"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ujs",
+        "aliases": ["UJS", "ujs"],
+        "extensions": [".ujs"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ujs",
+        "scopeName": "source.ujs",
+        "path": "./syntaxes/ujs.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      { "language": "ujs", "path": "./snippets/ujs.json" }
+    ]
+  }
+}
