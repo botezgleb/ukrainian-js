@@ -13,7 +13,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",
-    "ujs": "file:../..",
+    "mova-js": "file:../..",
     "vite": "^8.4.0"
   }
 }

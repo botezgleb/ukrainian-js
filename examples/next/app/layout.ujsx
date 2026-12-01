@@ -1,0 +1,22 @@
+імпорт Link з "next/link";
+імпорт "./globals.css";
+
+// Назви, які шукає Next.js (metadata, default), лишаються англійськими
+експорт стала metadata = {
+  title: "UJS + Next.js",
+  description: "Застосунок Next.js, написаний українською",
+};
+
+експорт типово функція RootLayout({ children }) {
+  повернути (
+    <html lang="uk">
+      <body>
+        <nav>
+          <Link href="/">Головна</Link>
+          <Link href="/about">Про проєкт</Link>
+        </nav>
+        <main>{children}</main>
+      </body>
+    </html>
+  );
+}

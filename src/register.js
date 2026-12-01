@@ -1,7 +1,7 @@
 // Реєструє в Node завантажувач файлів .ujs.
 // Після цього `імпорт ... з "./модуль.ujs"` (і `import` з .js) працює як зі звичайними модулями.
 //
-//   node --import ujs/register програма.ujs
+//   node --import mova-js/register програма.ujs
 import { registerHooks } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

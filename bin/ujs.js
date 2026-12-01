@@ -13,7 +13,7 @@ const usage = `UJS — JavaScript українською
                                            (.ujsx -> .jsx)
   ujs компіляція <папка> [вихідна-папка]   перекласти всі .ujs і .ujsx у папці
 
-Для React (.ujsx) використовуйте плагін Vite: import ujs from 'ujs/vite'.
+Для React (.ujsx) використовуйте плагін Vite: import ujs from 'mova-js/vite'.
 
 Англійські назви команд теж працюють: run, build.`;
 
@@ -29,7 +29,7 @@ const outputName = (file) => file.replace(/\.ujsx$/, '.jsx').replace(/\.ujs$/, '
 async function run(file, args) {
   if (!file) fail(usage);
   if (file.endsWith('.ujsx')) {
-    fail('Node не вміє виконувати JSX. Для .ujsx використовуйте плагін Vite (ujs/vite)\nабо скомпілюйте файл: ujs компіляція ' + file);
+    fail('Node не вміє виконувати JSX. Для .ujsx використовуйте плагін Vite (mova-js/vite)\nабо скомпілюйте файл: ujs компіляція ' + file);
   }
   // Програма бачить свої аргументи так само, як у `node файл.js ...`
   process.argv = [process.argv[0], resolve(file), ...args];

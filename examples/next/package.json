@@ -1,0 +1,20 @@
+{
+  "name": "ujs-next-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "dev:webpack": "next dev --webpack",
+    "build:webpack": "next build --webpack"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "mova-js": "file:../.."
+  }
+}

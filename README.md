@@ -21,12 +21,11 @@ UJS — це JavaScript, у якому ключові слова написан�
 Потрібен Node.js 22.15 або новіший.
 
 ```bash
-git clone <адреса-репозиторію> ujs
-cd ujs
-npm link        # додає команду `ujs`
+npm install -g mova-js     # команда `ujs` у терміналі
+npm install -D mova-js     # або як залежність проєкту (для Vite / Next.js)
 ```
 
-Прибрати команду: `npm unlink -g ujs`.
+Пакет називається `mova-js`, а команда — `ujs`.
 
 ## Використання
 
@@ -48,13 +47,13 @@ ujs допомога                             # довідка
 Завантажувач можна підключити до Node напряму:
 
 ```bash
-node --import ujs/register програма.ujs
+node --import mova-js/register програма.ujs
 ```
 
 ### Як бібліотека
 
 ```js
-import { transpile } from 'ujs';
+import { transpile } from 'mova-js';
 
 transpile('нехай а = істина;'); // 'let а = true;'
 ```
@@ -108,14 +107,14 @@ transpile('нехай а = істина;'); // 'let а = true;'
 Підключення до Vite (потрібен Vite 8 або новіший):
 
 ```bash
-npm install -D ujs vite @vitejs/plugin-react
+npm install -D mova-js vite @vitejs/plugin-react
 ```
 
 ```js
 // vite.config.js
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import ujs from 'ujs/vite';
+import ujs from 'mova-js/vite';
 
 export default defineConfig({
   plugins: [
@@ -148,6 +147,78 @@ React оновлює компонент без перезавантаження 
 - `функція Лічильник()` — після зміни файлу сторінка перезавантажується повністю, стан скидається.
 
 Решта працює однаково: компоненти з кириличними назвами рендеряться й збираються без обмежень.
+
+## Next.js
+
+Підтримуються Next.js 15+ (перевірено на 16.4) з обома бандлерами — Turbopack (типовий) і webpack (`--webpack`). На UJS можна писати сторінки, layout, серверні та клієнтські компоненти й API-маршрути.
+
+```bash
+npm install -D mova-js
+```
+
+```js
+// next.config.mjs
+import { withUjs } from 'mova-js/next';
+
+export default withUjs({
+  // ваші звичайні налаштування Next.js
+});
+```
+
+`withUjs` додає `.ujs`/`.ujsx` до `pageExtensions`, налаштовує правила Turbopack і webpack та дозволяє імпорт без розширення.
+
+```
+app/
+  layout.ujsx              кореневий layout
+  page.ujsx                головна сторінка (серверний компонент)
+  about/page.ujsx
+  api/greeting/route.ujs   API-маршрут: експорт асинхронна функція GET(запит) { ... }
+components/
+  Counter.ujsx             клієнтський компонент
+  client.js                "use client" для Turbopack (див. нижче)
+lib/
+  цитати.ujs               спільний код
+```
+
+Назви, які шукає Next.js, лишаються англійськими: файли (`page`, `layout`, `route`), експорти (`metadata`, `generateStaticParams`, `GET`, `POST`) і директиви (`"use client"`, `"use server"`). Транспілятор їх не змінює.
+
+### `"use client"` і Turbopack
+
+Turbopack не застосовує до файлів з нестандартним розширенням перетворення Next.js для клієнтських компонентів. Тому директиву `"use client"` треба винести у звичайний `.js`-файл:
+
+```js
+// components/client.js
+"use client";
+export { default as Counter } from "./Counter.ujsx";
+```
+
+```jsx
+// app/page.ujsx
+імпорт { Counter } з "../components/client";
+```
+
+Якщо написати `"use client"` прямо в `.ujsx`, збірка зупиниться з підказкою, як це виправити.
+
+З webpack (`next dev --webpack`, `next build --webpack`) директиву можна писати прямо в `.ujsx`, окремий файл не потрібен.
+
+Повний приклад — у [examples/next](examples/next):
+
+```bash
+cd examples/next
+npm install
+npm run dev            # Turbopack
+npm run dev:webpack    # webpack
+```
+
+### Інші бандлери на webpack
+
+Для власного конфігу webpack (не Next.js) є загрузчик `mova-js/loader`:
+
+```js
+{ test: /\.ujsx?$/, enforce: 'pre', loader: 'mova-js/loader' }
+```
+
+JSX після нього компілює ваш звичайний загрузчик (babel-loader, swc-loader), тому `.ujsx` треба додати і до його `test`.
 
 ## Словник
 
@@ -219,6 +290,7 @@ console.log("якщо це рядок — його не чіпаємо"); // і 
 - `require()` не працює з `.ujs`, лише `імпорт` та `import()`.
 - У `.ujsx` знак `<` після імені змінної чи `)` — це порівняння, а в інших місцях — початок JSX-тегу. TypeScript-дженерики (`<T>`) не підтримуються.
 - Fast Refresh працює лише для компонентів з латинськими назвами (див. [Fast Refresh](#fast-refresh)).
+- У Next.js з Turbopack `"use client"` треба виносити в `.js`-файл (див. [Next.js](#use-client-і-turbopack)).
 
 ## Підсвітка в VS Code
 
@@ -253,6 +325,7 @@ cd vscode-ujs && npx @vscode/vsce package
 ## Розробка
 
 ```bash
+npm link          # команда `ujs` з локальної копії
 npm test          # тести
 npm run grammar   # згенерувати граматику VS Code зі словника
 ```
@@ -263,6 +336,8 @@ src/transpiler.js          перекладач UJS -> JS
 src/dictionary.js          словник
 src/register.js            завантажувач .ujs для Node
 src/vite.js                плагін Vite (.ujs, .ujsx)
+src/next.js                withUjs() для Next.js
+src/loader.cjs             загрузчик для webpack і Turbopack
 scripts/build-grammar.js   генератор граматик VS Code
 vscode-ujs/                розширення VS Code
 examples/                  приклади

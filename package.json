@@ -1,7 +1,18 @@
 {
-  "name": "ujs",
+  "name": "mova-js",
   "version": "0.1.0",
-  "description": "UJS — JavaScript українською мовою",
+  "description": "UJS — JavaScript українською мовою: транспілятор, CLI, плагіни для Vite і Next.js",
+  "keywords": [
+    "ukrainian",
+    "українська",
+    "transpiler",
+    "language",
+    "javascript",
+    "jsx",
+    "vite-plugin",
+    "nextjs"
+  ],
+  "license": "MIT",
   "type": "module",
   "bin": {
     "ujs": "./bin/ujs.js"
@@ -13,7 +24,9 @@
   "exports": {
     ".": "./src/transpiler.js",
     "./register": "./src/register.js",
-    "./vite": "./src/vite.js"
+    "./vite": "./src/vite.js",
+    "./next": "./src/next.js",
+    "./loader": "./src/loader.cjs"
   },
   "files": [
     "bin",
@@ -23,10 +36,14 @@
     "node": ">=22.15"
   },
   "peerDependencies": {
-    "vite": ">=8"
+    "vite": ">=8",
+    "next": ">=15"
   },
   "peerDependenciesMeta": {
     "vite": {
+      "optional": true
+    },
+    "next": {
       "optional": true
     }
   }

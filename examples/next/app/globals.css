@@ -1,0 +1,11 @@
+:root { font-family: system-ui, sans-serif; color-scheme: light dark; }
+body { margin: 0; }
+nav { display: flex; gap: 1rem; padding: 1rem 2rem; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+main { max-width: 36rem; padding: 1rem 2rem; }
+blockquote { margin: 1.5rem 0; padding: 0.75rem 1rem; border-left: 3px solid currentColor; font-style: italic; }
+blockquote footer { font-style: normal; opacity: 0.7; margin-top: 0.5rem; }
+.лічильник { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.лічильник p { width: 100%; margin: 0 0 0.5rem; }
+button { font: inherit; padding: 0.4rem 0.8rem; cursor: pointer; }
+.підказка, .відповідь { opacity: 0.75; }
+.відповідь { width: 100%; }
